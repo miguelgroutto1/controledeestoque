@@ -7,450 +7,603 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        /* Estilos personalizados */
         .fade-in {
             animation: fadeIn 0.3s ease-in-out;
         }
         
         @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(-10px); }
+            from { opacity: 0; transform: translateY(10px); }
             to { opacity: 1; transform: translateY(0); }
         }
         
-        .modal-overlay {
-            background-color: rgba(0, 0, 0, 0.5);
+        .sidebar {
+            transition: all 0.3s ease;
         }
         
-        .highlight {
-            background-color: #FEF08A;
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            
+            .sidebar.open {
+                transform: translateX(0);
+            }
         }
     </style>
 </head>
-<body class="bg-gray-100 min-h-screen">
-    <div class="container mx-auto px-4 py-8">
-        <!-- Cabeçalho -->
-        <header class="mb-8">
-            <h1 class="text-3xl font-bold text-gray-800 mb-2">Controle de Estoque</h1>
-            <p class="text-gray-600">Gerencie seus produtos de forma eficiente</p>
-        </header>
+<body class="bg-gray-100 font-sans">
+    <!-- Menu Mobile -->
+    <div class="md:hidden fixed top-0 left-0 right-0 bg-blue-600 text-white p-4 flex justify-between items-center z-10">
+        <h1 class="text-xl font-bold">StockMaster</h1>
+        <button id="menuToggle" class="text-2xl">
+            <i class="fas fa-bars"></i>
+        </button>
+    </div>
+
+    <!-- Sidebar -->
+    <div id="sidebar" class="sidebar fixed top-0 left-0 h-full w-64 bg-blue-800 text-white p-4 z-10">
+        <div class="flex items-center mb-8 mt-4">
+            <i class="fas fa-boxes text-2xl mr-2"></i>
+            <h1 class="text-xl font-bold">StockMaster</h1>
+        </div>
         
-        <!-- Estatísticas -->
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
-            <div class="bg-white rounded-lg shadow p-4">
-                <div class="flex items-center">
-                    <div class="p-3 rounded-full bg-blue-100 text-blue-600 mr-4">
-                        <i class="fas fa-boxes text-xl"></i>
-                    </div>
-                    <div>
-                        <p class="text-gray-500">Produtos</p>
-                        <h3 class="text-2xl font-bold" id="total-products">0</h3>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="bg-white rounded-lg shadow p-4">
-                <div class="flex items-center">
-                    <div class="p-3 rounded-full bg-green-100 text-green-600 mr-4">
-                        <i class="fas fa-check-circle text-xl"></i>
-                    </div>
-                    <div>
-                        <p class="text-gray-500">Em estoque</p>
-                        <h3 class="text-2xl font-bold" id="in-stock">0</h3>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="bg-white rounded-lg shadow p-4">
-                <div class="flex items-center">
-                    <div class="p-3 rounded-full bg-yellow-100 text-yellow-600 mr-4">
-                        <i class="fas fa-exclamation-circle text-xl"></i>
-                    </div>
-                    <div>
-                        <p class="text-gray-500">Baixo estoque</p>
-                        <h3 class="text-2xl font-bold" id="low-stock">0</h3>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="bg-white rounded-lg shadow p-4">
-                <div class="flex items-center">
-                    <div class="p-3 rounded-full bg-red-100 text-red-600 mr-4">
-                        <i class="fas fa-times-circle text-xl"></i>
-                    </div>
-                    <div>
-                        <p class="text-gray-500">Esgotados</p>
-                        <h3 class="text-2xl font-bold" id="out-of-stock">0</h3>
-                    </div>
+        <nav>
+            <ul class="space-y-2">
+                <li>
+                    <a href="#" class="flex items-center p-3 rounded hover:bg-blue-700 bg-blue-700">
+                        <i class="fas fa-tachometer-alt mr-3"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" class="flex items-center p-3 rounded hover:bg-blue-700">
+                        <!-- <i class="fas fa-box-open mr-3"></i> -->
+                        <!-- <span>Estoque</span> -->
+                    </a>
+                </li>
+                <li>
+                    <a href="#" class="flex items-center p-3 rounded hover:bg-blue-700">
+                        <!-- <i class="fas fa-file-invoice-dollar mr-3"></i> -->
+                        <!-- <span>Relatórios</span> -->
+                    </a>
+                </li>
+                <li>
+                    <a href="#" class="flex items-center p-3 rounded hover:bg-blue-700">
+                        <!-- <i class="fas fa-users mr-3"></i> -->
+                        <!-- <span>Fornecedores</span> -->
+                    </a>
+                </li>
+                <li>
+                    <a href="#" class="flex items-center p-3 rounded hover:bg-blue-700">
+                        <!-- <i class="fas fa-cog mr-3"></i> -->
+                        <!-- <span>Configurações</span> -->
+                    </a>
+                </li>
+            </ul>
+        </nav>
+        
+        <div class="absolute bottom-4 left-4 right-4">
+            <div class="flex items-center p-3 rounded hover:bg-blue-700 cursor-pointer">
+                <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="User" class="w-8 h-8 rounded-full mr-3">
+                <div>
+                    <p class="font-medium">Admin</p>
+                    <p class="text-xs text-blue-200">Administrador</p>
                 </div>
             </div>
         </div>
-        
-        <!-- Barra de ações -->
-        <div class="flex flex-col md:flex-row justify-between items-center mb-6 gap-4">
-            <div class="relative w-full md:w-64">
-                <input type="text" id="search-input" placeholder="Pesquisar produtos..." 
-                       class="w-full pl-10 pr-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500">
-                <i class="fas fa-search absolute left-3 top-3 text-gray-400"></i>
-            </div>
-            
-            <button id="add-product-btn" class="w-full md:w-auto bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center justify-center">
-                <i class="fas fa-plus mr-2"></i> Adicionar Produto
+    </div>
+
+    <!-- Main Content -->
+    <div class="md:ml-64 p-4 pt-20 md:pt-4">
+        <div class="flex justify-between items-center mb-6">
+            <h2 class="text-2xl font-bold text-gray-800">Controle de Estoque</h2>
+            <button id="openModal" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center">
+                <i class="fas fa-plus mr-2"></i>
+                Adicionar Item
             </button>
         </div>
         
-        <!-- Tabela de produtos -->
+        <!-- Stats Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+            <div class="bg-white p-4 rounded-lg shadow">
+                <div class="flex justify-between">
+                    <div>
+                        <p class="text-gray-500">Itens no Estoque</p>
+                        <h3 class="text-2xl font-bold" id="totalItems">0</h3>
+                    </div>
+                    <div class="bg-blue-100 text-blue-600 p-3 rounded-full">
+                        <i class="fas fa-boxes text-xl"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white p-4 rounded-lg shadow">
+                <div class="flex justify-between">
+                    <div>
+                        <p class="text-gray-500">Itens Baixos</p>
+                        <h3 class="text-2xl font-bold" id="lowStockItems">0</h3>
+                    </div>
+                    <div class="bg-yellow-100 text-yellow-600 p-3 rounded-full">
+                        <i class="fas fa-exclamation-triangle text-xl"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white p-4 rounded-lg shadow">
+                <div class="flex justify-between">
+                    <div>
+                        <p class="text-gray-500">Itens Esgotados</p>
+                        <h3 class="text-2xl font-bold" id="outOfStockItems">0</h3>
+                    </div>
+                    <div class="bg-red-100 text-red-600 p-3 rounded-full">
+                        <i class="fas fa-times-circle text-xl"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white p-4 rounded-lg shadow">
+                <div class="flex justify-between">
+                    <div>
+                        <p class="text-gray-500">Valor Total</p>
+                        <h3 class="text-2xl font-bold" id="totalValue">R$ 0,00</h3>
+                    </div>
+                    <div class="bg-green-100 text-green-600 p-3 rounded-full">
+                        <i class="fas fa-dollar-sign text-xl"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Search and Filters -->
+        <div class="bg-white p-4 rounded-lg shadow mb-6">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div class="relative flex-grow">
+                    <input type="text" placeholder="Pesquisar itens..." class="w-full pl-10 pr-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <i class="fas fa-search absolute left-3 top-3 text-gray-400"></i>
+                </div>
+                
+                <div class="flex gap-2">
+                    <select class="border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option>Todos os itens</option>
+                        <option>Em estoque</option>
+                        <option>Estoque baixo</option>
+                        <option>Esgotados</option>
+                    </select>
+                    
+                    <select class="border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option>Ordenar por</option>
+                        <option>Nome (A-Z)</option>
+                        <option>Nome (Z-A)</option>
+                        <option>Quantidade (↑)</option>
+                        <option>Quantidade (↓)</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Inventory Table -->
         <div class="bg-white rounded-lg shadow overflow-hidden">
             <div class="overflow-x-auto">
-                <table class="min-w-full divide-y divide-gray-200">
+                <table class="min-w-full">
                     <thead class="bg-gray-50">
                         <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Item</th>
                             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Código</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nome</th>
                             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Categoria</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Preço</th>
                             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Quantidade</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Preço Unitário</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Valor Total</th>
                             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Ações</th>
                         </tr>
                     </thead>
-                    <tbody id="products-table-body" class="bg-white divide-y divide-gray-200">
-                        <!-- Produtos serão inseridos aqui via JavaScript -->
-                        <tr>
-                            <td colspan="7" class="px-6 py-4 text-center text-gray-500">Nenhum produto cadastrado</td>
-                        </tr>
+                    <tbody class="bg-white divide-y divide-gray-200" id="inventoryTable">
+                        <!-- Items will be added here dynamically -->
                     </tbody>
                 </table>
             </div>
         </div>
+        
+        <!-- Empty State -->
+        <div id="emptyState" class="text-center py-12">
+            <i class="fas fa-box-open text-5xl text-gray-300 mb-4"></i>
+            <h3 class="text-lg font-medium text-gray-500">Nenhum item no estoque</h3>
+            <p class="text-gray-400 mb-4">Adicione seu primeiro item para começar</p>
+            <button id="openModalEmpty" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center mx-auto">
+                <i class="fas fa-plus mr-2"></i>
+                Adicionar Item
+            </button>
+        </div>
     </div>
     
-    <!-- Modal Adicionar/Editar Produto -->
-    <div id="product-modal" class="fixed inset-0 z-50 flex items-center justify-center hidden">
-        <div class="modal-overlay absolute inset-0"></div>
-        
-        <div class="bg-white rounded-lg shadow-xl w-full max-w-md mx-4 z-50 fade-in">
-            <div class="px-6 py-4 border-b border-gray-200">
-                <h3 class="text-lg font-semibold text-gray-800" id="modal-title">Adicionar Produto</h3>
+    <!-- Add Item Modal -->
+    <div id="addItemModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-20 hidden">
+        <div class="bg-white rounded-lg w-full max-w-md mx-4 fade-in">
+            <div class="p-4 border-b">
+                <h3 class="text-lg font-medium">Adicionar Novo Item</h3>
             </div>
             
-            <div class="p-6">
-                <form id="product-form">
-                    <input type="hidden" id="product-id">
-                    
+            <div class="p-4">
+                <form id="addItemForm">
                     <div class="mb-4">
-                        <label for="product-code" class="block text-sm font-medium text-gray-700 mb-1">Código</label>
-                        <input type="text" id="product-code" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                        <label class="block text-gray-700 mb-2" for="itemName">Nome do Item</label>
+                        <input type="text" id="itemName" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
                     </div>
                     
                     <div class="mb-4">
-                        <label for="product-name" class="block text-sm font-medium text-gray-700 mb-1">Nome</label>
-                        <input type="text" id="product-name" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                        <label class="block text-gray-700 mb-2" for="itemCode">Código</label>
+                        <input type="text" id="itemCode" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
                     </div>
                     
                     <div class="mb-4">
-                        <label for="product-category" class="block text-sm font-medium text-gray-700 mb-1">Categoria</label>
-                        <select id="product-category" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
-                            <option value="Eletrônicos">Eletrônicos</option>
-                            <option value="Roupas">Roupas</option>
-                            <option value="Alimentos">Alimentos</option>
-                            <option value="Bebidas">Bebidas</option>
-                            <option value="Casa">Casa</option>
-                            <option value="Outros">Outros</option>
+                        <label class="block text-gray-700 mb-2" for="itemCategory">Categoria</label>
+                        <select id="itemCategory" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option>Eletrônicos</option>
+                            <option>Roupas</option>
+                            <option>Alimentos</option>
+                            <option>Móveis</option>
+                            <option>Outros</option>
                         </select>
                     </div>
                     
-                    <div class="mb-4">
-                        <label for="product-price" class="block text-sm font-medium text-gray-700 mb-1">Preço (R$)</label>
-                        <input type="number" id="product-price" min="0" step="0.01" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                    <div class="grid grid-cols-2 gap-4 mb-4">
+                        <div>
+                            <label class="block text-gray-700 mb-2" for="itemQuantity">Quantidade</label>
+                            <input type="number" id="itemQuantity" min="1" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-gray-700 mb-2" for="itemPrice">Preço Unitário (R$)</label>
+                            <input type="number" id="itemPrice" min="0.01" step="0.01" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                        </div>
                     </div>
                     
                     <div class="mb-4">
-                        <label for="product-quantity" class="block text-sm font-medium text-gray-700 mb-1">Quantidade</label>
-                        <input type="number" id="product-quantity" min="0" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                        <label class="block text-gray-700 mb-2" for="itemDescription">Descrição (Opcional)</label>
+                        <textarea id="itemDescription" rows="3" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
                     </div>
                     
-                    <div class="mb-4">
-                        <label for="product-min-quantity" class="block text-sm font-medium text-gray-700 mb-1">Quantidade Mínima</label>
-                        <input type="number" id="product-min-quantity" min="0" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                    <div class="flex justify-end gap-2 pt-2">
+                        <button type="button" id="cancelAddItem" class="px-4 py-2 border rounded-lg hover:bg-gray-50">Cancelar</button>
+                        <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg">Adicionar Item</button>
                     </div>
                 </form>
             </div>
+        </div>
+    </div>
+    
+    <!-- Edit Item Modal -->
+    <div id="editItemModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-20 hidden">
+        <div class="bg-white rounded-lg w-full max-w-md mx-4 fade-in">
+            <div class="p-4 border-b">
+                <h3 class="text-lg font-medium">Editar Item</h3>
+            </div>
             
-            <div class="px-6 py-4 border-t border-gray-200 flex justify-end gap-2">
-                <button id="cancel-btn" class="px-4 py-2 text-gray-600 hover:text-gray-800">Cancelar</button>
-                <button id="save-btn" class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700">Salvar</button>
+            <div class="p-4">
+                <form id="editItemForm">
+                    <input type="hidden" id="editItemId">
+                    <div class="mb-4">
+                        <label class="block text-gray-700 mb-2" for="editItemName">Nome do Item</label>
+                        <input type="text" id="editItemName" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="block text-gray-700 mb-2" for="editItemCode">Código</label>
+                        <input type="text" id="editItemCode" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="block text-gray-700 mb-2" for="editItemCategory">Categoria</label>
+                        <select id="editItemCategory" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option>Eletrônicos</option>
+                            <option>Roupas</option>
+                            <option>Alimentos</option>
+                            <option>Móveis</option>
+                            <option>Outros</option>
+                        </select>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-4 mb-4">
+                        <div>
+                            <label class="block text-gray-700 mb-2" for="editItemQuantity">Quantidade</label>
+                            <input type="number" id="editItemQuantity" min="1" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-gray-700 mb-2" for="editItemPrice">Preço Unitário (R$)</label>
+                            <input type="number" id="editItemPrice" min="0.01" step="0.01" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="block text-gray-700 mb-2" for="editItemDescription">Descrição (Opcional)</label>
+                        <textarea id="editItemDescription" rows="3" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                    </div>
+                    
+                    <div class="flex justify-end gap-2 pt-2">
+                        <button type="button" id="cancelEditItem" class="px-4 py-2 border rounded-lg hover:bg-gray-50">Cancelar</button>
+                        <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg">Salvar Alterações</button>
+                    </div>
+                </form>
             </div>
         </div>
     </div>
     
-    <!-- Modal de confirmação -->
-    <div id="confirm-modal" class="fixed inset-0 z-50 flex items-center justify-center hidden">
-        <div class="modal-overlay absolute inset-0"></div>
-        
-        <div class="bg-white rounded-lg shadow-xl w-full max-w-md mx-4 z-50 fade-in">
-            <div class="px-6 py-4 border-b border-gray-200">
-                <h3 class="text-lg font-semibold text-gray-800">Confirmar Exclusão</h3>
-            </div>
-            
-            <div class="p-6">
-                <p class="text-gray-700">Tem certeza que deseja excluir este produto? Esta ação não pode ser desfeita.</p>
-            </div>
-            
-            <div class="px-6 py-4 border-t border-gray-200 flex justify-end gap-2">
-                <button id="confirm-cancel-btn" class="px-4 py-2 text-gray-600 hover:text-gray-800">Cancelar</button>
-                <button id="confirm-delete-btn" class="px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700">Excluir</button>
-            </div>
-        </div>
+    <!-- Success Notification -->
+    <div id="successNotification" class="fixed top-4 right-4 bg-green-500 text-white px-4 py-2 rounded-lg shadow-lg flex items-center z-30 hidden fade-in">
+        <i class="fas fa-check-circle mr-2"></i>
+        <span id="successMessage">Item adicionado com sucesso!</span>
     </div>
     
     <script>
-        // Banco de dados local (simulado)
-        let products = JSON.parse(localStorage.getItem('products')) || [];
-        let currentProductId = null;
+        // Sample inventory data
+        let inventory = [
+            {
+                id: 1,
+                name: "Notebook Dell",
+                code: "DEL123",
+                category: "Eletrônicos",
+                quantity: 15,
+                price: 4299.99,
+                description: "Notebook Dell Inspiron 15, 16GB RAM, SSD 512GB"
+            },
+            {
+                id: 2,
+                name: "Smartphone Samsung",
+                code: "SAM456",
+                category: "Eletrônicos",
+                quantity: 8,
+                price: 2499.90,
+                description: "Samsung Galaxy S21, 128GB"
+            },
+            {
+                id: 3,
+                name: "Camiseta Branca",
+                code: "CAM789",
+                category: "Roupas",
+                quantity: 3,
+                price: 59.90,
+                description: "Camiseta básica branca, tamanho M"
+            }
+        ];
         
-        // Elementos do DOM
-        const productsTableBody = document.getElementById('products-table-body');
-        const productModal = document.getElementById('product-modal');
-        const confirmModal = document.getElementById('confirm-modal');
-        const productForm = document.getElementById('product-form');
-        const searchInput = document.getElementById('search-input');
-        const addProductBtn = document.getElementById('add-product-btn');
-        const saveBtn = document.getElementById('save-btn');
-        const cancelBtn = document.getElementById('cancel-btn');
-        const confirmDeleteBtn = document.getElementById('confirm-delete-btn');
-        const confirmCancelBtn = document.getElementById('confirm-cancel-btn');
+        // DOM Elements
+        const menuToggle = document.getElementById('menuToggle');
+        const sidebar = document.getElementById('sidebar');
+        const openModal = document.getElementById('openModal');
+        const openModalEmpty = document.getElementById('openModalEmpty');
+        const addItemModal = document.getElementById('addItemModal');
+        const cancelAddItem = document.getElementById('cancelAddItem');
+        const addItemForm = document.getElementById('addItemForm');
+        const inventoryTable = document.getElementById('inventoryTable');
+        const emptyState = document.getElementById('emptyState');
+        const totalItemsElement = document.getElementById('totalItems');
+        const lowStockItemsElement = document.getElementById('lowStockItems');
+        const outOfStockItemsElement = document.getElementById('outOfStockItems');
+        const totalValueElement = document.getElementById('totalValue');
+        const successNotification = document.getElementById('successNotification');
+        const editItemModal = document.getElementById('editItemModal');
+        const editItemForm = document.getElementById('editItemForm');
+        const cancelEditItem = document.getElementById('cancelEditItem');
         
-        // Elementos de estatísticas
-        const totalProductsEl = document.getElementById('total-products');
-        const inStockEl = document.getElementById('in-stock');
-        const lowStockEl = document.getElementById('low-stock');
-        const outOfStockEl = document.getElementById('out-of-stock');
-        
-        // Inicialização
-        document.addEventListener('DOMContentLoaded', () => {
-            renderProducts();
-            updateStats();
-            
-            // Event Listeners
-            addProductBtn.addEventListener('click', () => {
-                openAddModal();
-            });
-            
-            saveBtn.addEventListener('click', saveProduct);
-            cancelBtn.addEventListener('click', closeModal);
-            confirmDeleteBtn.addEventListener('click', deleteProduct);
-            confirmCancelBtn.addEventListener('click', closeConfirmModal);
-            
-            searchInput.addEventListener('input', () => {
-                renderProducts(searchInput.value.toLowerCase());
-            });
+        // Toggle mobile menu
+        menuToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('open');
         });
         
-        // Funções
-        function renderProducts(searchTerm = '') {
-            let filteredProducts = products;
+        // Open add item modal
+        openModal.addEventListener('click', () => {
+            addItemModal.classList.remove('hidden');
+        });
+        
+        openModalEmpty.addEventListener('click', () => {
+            addItemModal.classList.remove('hidden');
+        });
+        
+        // Close add item modal
+        cancelAddItem.addEventListener('click', () => {
+            addItemModal.classList.add('hidden');
+            addItemForm.reset();
+        });
+        
+        // Close edit item modal
+        cancelEditItem.addEventListener('click', () => {
+            editItemModal.classList.add('hidden');
+        });
+        
+        // Add new item to inventory
+        addItemForm.addEventListener('submit', (e) => {
+            e.preventDefault();
             
-            if (searchTerm) {
-                filteredProducts = products.filter(product => 
-                    product.code.toLowerCase().includes(searchTerm) || 
-                    product.name.toLowerCase().includes(searchTerm) ||
-                    product.category.toLowerCase().includes(searchTerm)
-                );
-            }
+            const newItem = {
+                id: Date.now(),
+                name: document.getElementById('itemName').value,
+                code: document.getElementById('itemCode').value,
+                category: document.getElementById('itemCategory').value,
+                quantity: parseInt(document.getElementById('itemQuantity').value),
+                price: parseFloat(document.getElementById('itemPrice').value),
+                description: document.getElementById('itemDescription').value
+            };
             
-            if (filteredProducts.length === 0) {
-                productsTableBody.innerHTML = `
-                    <tr>
-                        <td colspan="7" class="px-6 py-4 text-center text-gray-500">Nenhum produto encontrado</td>
-                    </tr>
-                `;
-                return;
-            }
+            inventory.push(newItem);
+            renderInventory();
+            updateStats();
             
-            productsTableBody.innerHTML = filteredProducts.map(product => {
-                const status = getStockStatus(product.quantity, product.minQuantity);
-                const statusClass = getStatusClass(status);
+            addItemModal.classList.add('hidden');
+            addItemForm.reset();
+            
+            // Show success notification
+            document.getElementById('successMessage').textContent = 'Item adicionado com sucesso!';
+            successNotification.classList.remove('hidden');
+            
+            setTimeout(() => {
+                successNotification.classList.add('hidden');
+            }, 3000);
+        });
+        
+        // Edit item in inventory
+        editItemForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const itemId = parseInt(document.getElementById('editItemId').value);
+            const itemIndex = inventory.findIndex(item => item.id === itemId);
+            
+            if (itemIndex !== -1) {
+                inventory[itemIndex] = {
+                    id: itemId,
+                    name: document.getElementById('editItemName').value,
+                    code: document.getElementById('editItemCode').value,
+                    category: document.getElementById('editItemCategory').value,
+                    quantity: parseInt(document.getElementById('editItemQuantity').value),
+                    price: parseFloat(document.getElementById('editItemPrice').value),
+                    description: document.getElementById('editItemDescription').value
+                };
                 
-                return `
-                    <tr class="product-row" data-id="${product.id}">
-                        <td class="px-6 py-4 whitespace-nowrap">${product.code}</td>
-                        <td class="px-6 py-4 whitespace-nowrap">${product.name}</td>
-                        <td class="px-6 py-4 whitespace-nowrap">${product.category}</td>
-                        <td class="px-6 py-4 whitespace-nowrap">R$ ${product.price.toFixed(2)}</td>
-                        <td class="px-6 py-4 whitespace-nowrap">${product.quantity}</td>
+                renderInventory();
+                updateStats();
+                
+                editItemModal.classList.add('hidden');
+                
+                // Show success notification
+                document.getElementById('successMessage').textContent = 'Item atualizado com sucesso!';
+                successNotification.classList.remove('hidden');
+                
+                setTimeout(() => {
+                    successNotification.classList.add('hidden');
+                }, 3000);
+            }
+        });
+        
+        // Render inventory table
+        function renderInventory() {
+            inventoryTable.innerHTML = '';
+            
+            if (inventory.length === 0) {
+                emptyState.classList.remove('hidden');
+                inventoryTable.classList.add('hidden');
+            } else {
+                emptyState.classList.add('hidden');
+                inventoryTable.classList.remove('hidden');
+                
+                inventory.forEach(item => {
+                    const totalValue = item.quantity * item.price;
+                    const row = document.createElement('tr');
+                    row.className = 'hover:bg-gray-50';
+                    row.innerHTML = `
                         <td class="px-6 py-4 whitespace-nowrap">
-                            <span class="px-2 py-1 text-xs rounded-full ${statusClass}">${status}</span>
+                            <div class="flex items-center">
+                                <div class="flex-shrink-0 h-10 w-10 bg-blue-100 rounded-full flex items-center justify-center">
+                                    <i class="fas fa-box text-blue-600"></i>
+                                </div>
+                                <div class="ml-4">
+                                    <div class="text-sm font-medium text-gray-900">${item.name}</div>
+                                    <div class="text-sm text-gray-500">${item.description.substring(0, 30)}${item.description.length > 30 ? '...' : ''}</div>
+                                </div>
+                            </div>
                         </td>
-                        <td class="px-6 py-4 whitespace-nowrap flex gap-2">
-                            <button class="edit-btn text-blue-600 hover:text-blue-800" data-id="${product.id}">
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${item.code}</td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${getCategoryColor(item.category)}">
+                                ${item.category}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="text-sm text-gray-900">${item.quantity}</div>
+                            <div class="text-xs text-gray-500">${getStockStatus(item.quantity)}</div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            R$ ${item.price.toFixed(2).replace('.', ',')}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                            R$ ${totalValue.toFixed(2).replace('.', ',')}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                            <button onclick="editItem(${item.id})" class="text-blue-600 hover:text-blue-900 mr-3">
                                 <i class="fas fa-edit"></i>
                             </button>
-                            <button class="delete-btn text-red-600 hover:text-red-800" data-id="${product.id}">
-                                <i class="fas fa-trash"></i>
+                            <button onclick="deleteItem(${item.id})" class="text-red-600 hover:text-red-900">
+                                <i class="fas fa-trash-alt"></i>
                             </button>
                         </td>
-                    </tr>
-                `;
-            }).join('');
-            
-            // Adiciona eventos aos botões de edição e exclusão
-            document.querySelectorAll('.edit-btn').forEach(btn => {
-                btn.addEventListener('click', (e) => {
-                    const productId = e.currentTarget.getAttribute('data-id');
-                    openEditModal(productId);
+                    `;
+                    inventoryTable.appendChild(row);
                 });
-            });
-            
-            document.querySelectorAll('.delete-btn').forEach(btn => {
-                btn.addEventListener('click', (e) => {
-                    const productId = e.currentTarget.getAttribute('data-id');
-                    openConfirmModal(productId);
-                });
-            });
-            
-            // Destaca os termos de pesquisa
-            if (searchTerm) {
-                highlightSearchTerms(searchTerm);
             }
         }
         
-        function highlightSearchTerms(term) {
-            const rows = document.querySelectorAll('.product-row');
+        // Edit item
+        window.editItem = function(id) {
+            const item = inventory.find(item => item.id === id);
             
-            rows.forEach(row => {
-                const cells = row.querySelectorAll('td:not(:last-child)');
-                let found = false;
+            if (item) {
+                document.getElementById('editItemId').value = item.id;
+                document.getElementById('editItemName').value = item.name;
+                document.getElementById('editItemCode').value = item.code;
+                document.getElementById('editItemCategory').value = item.category;
+                document.getElementById('editItemQuantity').value = item.quantity;
+                document.getElementById('editItemPrice').value = item.price;
+                document.getElementById('editItemDescription').value = item.description;
                 
-                cells.forEach(cell => {
-                    const text = cell.textContent.toLowerCase();
-                    if (text.includes(term)) {
-                        found = true;
-                        const regex = new RegExp(term, 'gi');
-                        cell.innerHTML = cell.textContent.replace(regex, match => 
-                            <span class="highlight">${match}</span>
-                        );
-                    }
-                });
+                editItemModal.classList.remove('hidden');
+            }
+        };
+        
+        // Delete item
+        window.deleteItem = function(id) {
+            if (confirm('Tem certeza que deseja excluir este item?')) {
+                inventory = inventory.filter(item => item.id !== id);
+                renderInventory();
+                updateStats();
                 
-                if (!found) {
-                    row.style.display = 'none';
-                } else {
-                    row.style.display = '';
-                }
-            });
+                // Show success notification
+                document.getElementById('successMessage').textContent = 'Item excluído com sucesso!';
+                successNotification.classList.remove('hidden');
+                
+                setTimeout(() => {
+                    successNotification.classList.add('hidden');
+                }, 3000);
+            }
+        };
+        
+        // Update stats
+        function updateStats() {
+            totalItemsElement.textContent = inventory.length;
+            
+            const lowStockItems = inventory.filter(item => item.quantity > 0 && item.quantity <= 5).length;
+            lowStockItemsElement.textContent = lowStockItems;
+            
+            const outOfStockItems = inventory.filter(item => item.quantity === 0).length;
+            outOfStockItemsElement.textContent = outOfStockItems;
+            
+            const totalValue = inventory.reduce((sum, item) => sum + (item.quantity * item.price), 0);
+            totalValueElement.textContent = `R$ ${totalValue.toFixed(2).replace('.', ',')}`;
         }
         
-        function getStockStatus(quantity, minQuantity) {
+        // Helper functions
+        function getCategoryColor(category) {
+            const colors = {
+                'Eletrônicos': 'bg-purple-100 text-purple-800',
+                'Roupas': 'bg-blue-100 text-blue-800',
+                'Alimentos': 'bg-green-100 text-green-800',
+                'Móveis': 'bg-yellow-100 text-yellow-800',
+                'Outros': 'bg-gray-100 text-gray-800'
+            };
+            
+            return colors[category] || colors['Outros'];
+        }
+        
+        function getStockStatus(quantity) {
             if (quantity === 0) {
                 return 'Esgotado';
-            } else if (quantity <= minQuantity) {
-                return 'Baixo Estoque';
+            } else if (quantity <= 5) {
+                return 'Estoque baixo';
             } else {
-                return 'Em Estoque';
+                return 'Em estoque';
             }
         }
         
-        function getStatusClass(status) {
-            switch (status) {
-                case 'Em Estoque': return 'bg-green-100 text-green-800';
-                case 'Baixo Estoque': return 'bg-yellow-100 text-yellow-800';
-                case 'Esgotado': return 'bg-red-100 text-red-800';
-                default: return 'bg-gray-100 text-gray-800';
-            }
-        }
-        
-        function updateStats() {
-            const total = products.length;
-            const inStock = products.filter(p => p.quantity > p.minQuantity).length;
-            const lowStock = products.filter(p => p.quantity <= p.minQuantity && p.quantity > 0).length;
-            const outOfStock = products.filter(p => p.quantity === 0).length;
-            
-            totalProductsEl.textContent = total;
-            inStockEl.textContent = inStock;
-            lowStockEl.textContent = lowStock;
-            outOfStockEl.textContent = outOfStock;
-        }
-        
-        function openAddModal() {
-            document.getElementById('modal-title').textContent = 'Adicionar Produto';
-            document.getElementById('product-id').value = '';
-            productForm.reset();
-            productModal.classList.remove('hidden');
-        }
-        
-        function openEditModal(productId) {
-            const product = products.find(p => p.id == productId);
-            if (!product) return;
-            
-            document.getElementById('modal-title').textContent = 'Editar Produto';
-            document.getElementById('product-id').value = product.id;
-            document.getElementById('product-code').value = product.code;
-            document.getElementById('product-name').value = product.name;
-            document.getElementById('product-category').value = product.category;
-            document.getElementById('product-price').value = product.price;
-            document.getElementById('product-quantity').value = product.quantity;
-            document.getElementById('product-min-quantity').value = product.minQuantity;
-            
-            productModal.classList.remove('hidden');
-        }
-        
-        function openConfirmModal(productId) {
-            currentProductId = productId;
-            confirmModal.classList.remove('hidden');
-        }
-        
-        function closeModal() {
-            productModal.classList.add('hidden');
-        }
-        
-        function closeConfirmModal() {
-            confirmModal.classList.add('hidden');
-        }
-        
-        function saveProduct() {
-            const id = document.getElementById('product-id').value;
-            const code = document.getElementById('product-code').value.trim();
-            const name = document.getElementById('product-name').value.trim();
-            const category = document.getElementById('product-category').value;
-            const price = parseFloat(document.getElementById('product-price').value);
-            const quantity = parseInt(document.getElementById('product-quantity').value);
-            const minQuantity = parseInt(document.getElementById('product-min-quantity').value);
-            
-            // Validação básica
-            if (!code || !name || isNaN(price) || isNaN(quantity) || isNaN(minQuantity)) {
-                alert('Por favor, preencha todos os campos corretamente.');
-                return;
-            }
-            
-            if (id) {
-                // Editar produto existente
-                const index = products.findIndex(p => p.id == id);
-                if (index !== -1) {
-                    products[index] = { id, code, name, category, price, quantity, minQuantity };
-                }
-            } else {
-                // Adicionar novo produto
-                const newId = products.length > 0 ? Math.max(...products.map(p => p.id)) + 1 : 1;
-                products.push({ id: newId, code, name, category, price, quantity, minQuantity });
-            }
-            
-            // Salvar no localStorage
-            localStorage.setItem('products', JSON.stringify(products));
-            
-            // Atualizar a UI
-            renderProducts();
-            updateStats();
-            closeModal();
-        }
-        
-        function deleteProduct() {
-            products = products.filter(p => p.id != currentProductId);
-            localStorage.setItem('products', JSON.stringify(products));
-            
-            renderProducts();
-            updateStats();
-            closeConfirmModal();
-        }
+        // Initialize
+        renderInventory();
+        updateStats();
     </script>
 </body>
 </html>
